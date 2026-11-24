@@ -12,7 +12,7 @@ import { shoeBoxesControls } from '../shoe_boxes.js';
 import { garage, garageControls } from '../garage.js';
 import {
   settle, BACK_WALL_KEYS, TV_H, TV_SIZES, TV_W, benchDrawn, optionOf, config, 
-  inLivingRoom, bedroomDoorText, tvSpotNow
+  inLivingRoom, bedroomDoorText, foldOutMiddleNow, foldOutOn, foldOutSlideRange, tvSpotNow
 } from '../flat_model.js';
 import { display } from './display.js';
 import { hallway } from '../floor.js';
@@ -224,6 +224,27 @@ for (const sec of DRAWER_SECTIONS) {
   });
 }
 
+// The bench's kind, and the fold-out console's controls while it's that:
+// its sizes, folded or open, and its place, the slider's range the bench's
+// run less half its length each end. The plain bench's height otherwise
+function showFoldOut(slide) {
+  const { foldOut } = config.pieces.bench.design, foldOutHere = foldOutOn();
+  document.querySelector(`input[name=benchKind][value="${config.pieces.bench.design.kind}"]`).checked = true;
+  document.getElementById('foldOutBlock').hidden = !foldOutHere;
+  document.getElementById('bench').hidden = foldOutHere;
+  if (!foldOutHere) return;
+  document.getElementById('foldOutOpen').checked = config.pieces.bench.in.livingRoom.open;
+  document.getElementById('foldOutCupboardsLeft').checked = foldOut.cupboardsLeft;
+  document.getElementById('foldOutCupboardsRight').checked = foldOut.cupboardsRight;
+  slide('foldOutLength', foldOut.length);
+  slide('foldOutDepth', foldOut.depth);
+  slide('foldOutTimber', foldOut.timber);
+  const [min, max] = foldOutSlideRange(), at = document.getElementById('foldOutAt');
+  at.min = String(min);
+  at.max = String(max);
+  slide('foldOutAt', Math.round(foldOutMiddleNow()));
+}
+
 function syncControls() {
   settle();                                                     // the TV's size and the colours, worked out
   const BENCH = config.pieces.bench.design.height, { what: above, shelfDepth } = config.pieces.aboveBench.design, tv = config.pieces.tv.design.inches;
@@ -247,6 +268,7 @@ function syncControls() {
   for (const radio of deskDaybedChair) radio.checked = radio.value === config.pieces.deskDaybed.in.livingRoom.chair;
   showBookshelfSizes();
   check('bench', BENCH);
+  showFoldOut(slide);
   check('above', above);
   slide('shelfDepth', shelfDepth);
   const deskShelves = config.pieces.deskShelves.design;

@@ -13,8 +13,8 @@ import { pineCupboard } from '../other_room.js';
 import { ROOM_WIDTH, CEILING_HEIGHT } from '../floor.js';
 import { config, cupboardSettings, drawn, inLivingRoom } from './state.js';
 import { cupboard } from './cupboards.js';
-import { carcassMat, doorMat, handleMat, oakMat, screenMat, shelfMat, tvMat } from './materials.js';
-import { turnPiece } from '../kit/units_kit.js';
+import { benchMat, carcassMat, doorMat, handleMat, oakMat, screenMat, shelfMat, tvMat } from './materials.js';
+import { clamp, turnPiece } from '../kit/units_kit.js';
 
 // ---------------------------------------------------------------------------
 // Above the bench, on the clear back wall from x0 to W: nothing, three
@@ -54,7 +54,7 @@ const TV_SIZES = [[32, 720, 440], [40, 900, 500], [42, 930, 540], [43, 970, 570]
 // 60 below the ceiling there's no top shelf.
 let TV_W, TV_H, SHELF_TOPS, TV_BOTTOM, TV_SHELF_TOPS, TV_MIDDLE_SHELF;
 function benchHeights() {
-  const BENCH = config.pieces.bench.design.height;
+  const BENCH = benchTop();
   [, TV_W, TV_H] = TV_SIZES.find(([inches]) => inches === config.pieces.tv.design.inches);
   SHELF_TOPS = [BENCH + 420, BENCH + 770, BENCH + 1120];
   TV_BOTTOM = BENCH + 320;
@@ -93,9 +93,11 @@ const tvWords = inches => `${String(inches).startsWith('8') ? 'an' : 'a'} ${inch
 // ---------------------------------------------------------------------------
 function tvSpot(x0) {
   const onWall = { middle: (x0 + wallEnd()) / 2, bottom: TV_BOTTOM };
+  // (over the fold-out console's middle while it's the bench)
+  const overBench = foldOutOn() ? { ...onWall, middle: foldOutMiddleNow() } : onWall;
   const daybed = daybedTv();
   // (over the daybed only while it's on: off, its place is the wall's, as the sofa's centred on it)
-  const auto = benchDrawn() ? { ...onWall, how: 'bench' } : tvOn() && 'middle' in daybed ? { ...daybed, how: 'daybed' } : { ...onWall, how: 'wall' };
+  const auto = benchDrawn() ? { ...overBench, how: 'bench' } : tvOn() && 'middle' in daybed ? { ...daybed, how: 'daybed' } : { ...onWall, how: 'wall' };
   const { along, bottom } = config.pieces.tv.in.livingRoom;
   if (along === null && bottom === null) return auto;
   return { middle: along ?? auto.middle, bottom: bottom ?? auto.bottom, how: 'moved' };
@@ -150,7 +152,8 @@ function benchWallItems(x0, span, g, tv) {
     return none + ` ${shelfDepth}-deep shelves right across, ${span} long, at ${tops.join(' and ')}.`;
   }
   if (own) drawTv(tv.middle, tv.bottom, g);                      // centred on the clear wall
-  const tvText = own ? ` Above the bench: ${tvWords(inches)} TV (${TV_W} × ${TV_H}), centred on the ${span} of clear wall, from ${TV_BOTTOM} to ${TV_BOTTOM + TV_H}.` : '';
+  const centred = foldOutOn() ? 'centred over the fold-out console' : `centred on the ${span} of clear wall`;
+  const tvText = own ? ` Above the bench: ${tvWords(inches)} TV (${TV_W} × ${TV_H}), ${centred}, from ${TV_BOTTOM} to ${TV_BOTTOM + TV_H}.` : '';
   const shelvesText = own ? '' : ' Above the bench:';
   const noTop = ` No room for a shelf above it: it would be within 60 of the ceiling.`;
   if (above === 'tv') return tvText;
@@ -179,24 +182,113 @@ function benchWallItems(x0, span, g, tv) {
 // ---------------------------------------------------------------------------
 const TOP_T = 30;                                               // the bench top's thickness (chosen)
 
-// Base cupboards along the bench, x0 to W: a recessed plinth, doors about 450
-// wide hinged in pairs, and an oak top at BENCH. Returns how many doors.
-function baseCupboards(x0, g) {
-  const BENCH = config.pieces.bench.design.height, { R, BOARD } = config.pieces.cornerCupboard.design;
-  box({ from: [x0, 0, PLINTH], to: [wallEnd(), R - BOARD, BENCH - TOP_T] }, carcassMat, g);   // carcass behind the doors
-  box({ from: [x0, 0, 0], to: [wallEnd(), R - 60, PLINTH] }, carcassMat, g);              // plinth, set back 60
-  box({ from: [x0, 0, BENCH - TOP_T], to: [wallEnd(), R, BENCH] }, oakMat, g);            // top
-  const span = wallEnd() - x0;
+const PLINTH_SET_BACK = 60;                                     // the plinth's set back under the doors (chosen)
+
+// Base cupboards along the back wall from x0 to x1, `depth` deep, their oak
+// top at `top`: a recessed plinth and doors about 450 wide hinged in
+// pairs. Option 9's along the whole bench (R deep, BENCH high), and the
+// fold-out console's either side of it. Returns how many doors.
+function baseCupboards(x0, x1, depth, top, g) {
+  const { BOARD } = config.pieces.cornerCupboard.design, under = top - TOP_T;
+  box({ from: [x0, 0, PLINTH], to: [x1, depth - BOARD, under] }, carcassMat, g);   // carcass behind the doors
+  box({ from: [x0, 0, 0], to: [x1, depth - PLINTH_SET_BACK, PLINTH] }, carcassMat, g);
+  box({ from: [x0, 0, under], to: [x1, depth, top] }, oakMat, g);
+  const span = x1 - x0;
   const n = baseDoorCount(span);
   const w = (span - DOOR_GAP * (n + 1)) / n;
   for (let k = 0; k < n; k++) {
     const d0 = x0 + DOOR_GAP + k * (w + DOOR_GAP);
-    box({ from: [d0, R - BOARD, PLINTH + DOOR_GAP], to: [d0 + w, R, BENCH - TOP_T - DOOR_GAP] }, doorMat, g);
+    box({ from: [d0, depth - BOARD, PLINTH + DOOR_GAP], to: [d0 + w, depth, under - DOOR_GAP] }, doorMat, g);
     // Doors open in pairs, so handles sit by the edges that meet
     const hx = k % 2 === 0 ? d0 + w - 40 : d0 + 20;
-    box({ from: [hx, R, BENCH - TOP_T - 180], to: [hx + 20, R + 22, BENCH - TOP_T - 40] }, handleMat, g, false);
+    box({ from: [hx, depth, under - 180], to: [hx + 20, depth + 22, under - 40] }, handleMat, g, false);
   }
   return n;
+}
+
+// ---------------------------------------------------------------------------
+// The fold-out console (the user's, 24 Nov 2026, from a reel of a TV bench
+// whose top swings out into a table): a bench `length` long and `depth`
+// deep whose top, two layers of timber hinged like a book, lies folded on
+// it. Opened, the top pivots a quarter turn on the bench's middle and
+// slides out into the room, its near end at the pivot, and unfolds to
+// twice the depth: a table `length` long and 2 × `depth` wide, at
+// FOLD_OUT_TABLE_TOP, on two legs that fold down at its far end. Base
+// cupboards fill the bench's run either side of it, level with its folded
+// top, on each side where they're switched on.
+// ---------------------------------------------------------------------------
+const BENCH_KINDS = ['plain', 'foldOut'];
+// The table's top when open, for eating at and working at: dining tables
+// and desks are 720 to 760 (chosen, 24 Nov 2026). The bench under it is
+// that less the timber, so thicker timber makes a lower bench
+const FOLD_OUT_TABLE_TOP = 750;
+const FOLD_OUT_LEG = 40;                                         // the folding legs' section, square (chosen)
+const FOLD_OUT_LEG_IN = 30;                                      // and how far in from the table's corners (chosen)
+// Less than this either side of the console and there's no cupboard there (chosen: under a 200 door)
+const BASE_CUPBOARD_LEAST = 200;
+
+export const foldOutOn = () => config.pieces.bench.design.kind === 'foldOut';
+// The bench's top, folded: the timber's two layers on the bench under it
+const foldOutFolded = () => FOLD_OUT_TABLE_TOP + config.pieces.bench.design.foldOut.timber;
+// The bench's top and its depth from the back wall, whichever kind it is:
+// what stands on it and in front of it, and the TV over it, go by these
+export const benchTop = () => (foldOutOn() ? foldOutFolded() : config.pieces.bench.design.height);
+export const benchFront = () => (foldOutOn() ? config.pieces.bench.design.foldOut.depth : config.pieces.cornerCupboard.design.R);
+
+// Where the console's middle is: where it's been slid to, else centred on
+// the bench's run from `from`; held within the run (its left end wins if
+// the run's shorter than it)
+function foldOutMiddle(from) {
+  const { length } = config.pieces.bench.design.foldOut, set = config.pieces.bench.in.livingRoom.foldOutAt;
+  const middle = set ?? (from + wallEnd()) / 2;
+  return clamp(middle, from + length / 2, wallEnd() - length / 2);
+}
+// The same with the settings as they are now, for its slider
+export const foldOutMiddleNow = () => foldOutMiddle(benchStart(optionOf(config.pieces.cornerCupboard.design.option)));
+// The range its middle can slide over, for its slider
+export function foldOutSlideRange() {
+  const from = benchStart(optionOf(config.pieces.cornerCupboard.design.option)), half = config.pieces.bench.design.foldOut.length / 2;
+  return [Math.ceil(from + half), Math.max(Math.ceil(from + half), Math.floor(wallEnd() - half))];
+}
+
+// Drawn from `from` (where the bench starts) to the end of the wall, into
+// the bench's group. Returns a sentence for the summary
+function drawFoldOut(from, g) {
+  const { length, depth, timber } = config.pieces.bench.design.foldOut, { open } = config.pieces.bench.in.livingRoom;
+  const middle = foldOutMiddle(from), x0 = middle - length / 2, x1 = middle + length / 2, under = FOLD_OUT_TABLE_TOP - timber;
+  box({ from: [x0, 0, 0], to: [x1, depth, under] }, benchMat, g);
+  const left = x0 - from, right = wallEnd() - x1;
+  if (cupboardsOn('Left', left)) baseCupboards(from, x0, depth, foldOutFolded(), g);
+  if (cupboardsOn('Right', right)) baseCupboards(x1, wallEnd(), depth, foldOutFolded(), g);
+  if (open) drawFoldOutTable(middle, g);
+  else {
+    box({ from: [x0, 0, under], to: [x1, depth, FOLD_OUT_TABLE_TOP] }, oakMat, g);                 // the top's lower layer
+    box({ from: [x0, 0, FOLD_OUT_TABLE_TOP], to: [x1, depth, foldOutFolded()] }, oakMat, g);        // and its upper, folded over it
+  }
+  return foldOutText({ middle, left, right, under });
+}
+// Base cupboards on the console's 'Left' or 'Right', with `span` of the run
+// there: while they're switched on and there's room
+const cupboardsOn = (side, span) => config.pieces.bench.design.foldOut[`cupboards${side}`] && span >= BASE_CUPBOARD_LEAST;
+// Opened: pivoted on the bench's middle, slid out and unfolded, on its legs
+function drawFoldOutTable(middle, g) {
+  const { length, depth, timber } = config.pieces.bench.design.foldOut, under = FOLD_OUT_TABLE_TOP - timber;
+  const near = depth / 2, far = near + length;                    // its ends, out from the back wall
+  box({ from: [middle - depth, near, under], to: [middle + depth, far, FOLD_OUT_TABLE_TOP] }, oakMat, g);
+  for (const side of [-1, 1]) {
+    const x = middle + side * (depth - FOLD_OUT_LEG_IN - FOLD_OUT_LEG / 2);
+    const y = far - FOLD_OUT_LEG_IN - FOLD_OUT_LEG;
+    box({ from: [x - FOLD_OUT_LEG / 2, y, 0], to: [x + FOLD_OUT_LEG / 2, y + FOLD_OUT_LEG, under] }, oakMat, g);
+  }
+}
+function foldOutText({ middle, left, right, under }) {
+  const { length, depth, timber } = config.pieces.bench.design.foldOut, { open } = config.pieces.bench.in.livingRoom;
+  const sides = [cupboardsOn('Left', left) ? `${Math.round(left)} on its left` : '', cupboardsOn('Right', right) ? `${Math.round(right)} on its right` : ''].filter(Boolean);
+  const cupboards = sides.length ? ` Base cupboards ${depth} deep, level with its folded top, fill the bench's run: ${sides.join(' and ')}.` : ' No base cupboards beside it.';
+  const how = open
+    ? `Opened: its top pivoted on the bench's middle and slid out into the room, unfolded to a table ${length} long and ${2 * depth} wide at ${FOLD_OUT_TABLE_TOP}, reaching ${depth / 2 + length} out from the back wall, on two folding legs at its far end.`
+    : `Folded: its top's two ${timber} layers on the bench, up to ${foldOutFolded()}; opened, a table ${length} × ${2 * depth} at ${FOLD_OUT_TABLE_TOP}.`;
+  return ` A fold-out console on the back wall, ${length} long, ${depth} deep and ${under} high under its top, its middle ${Math.round(middle)} from the left wall. ${how}${cupboards}`;
 }
 
 // The pieces that can stand in the living room in place of the bench (the
@@ -287,7 +379,7 @@ function spotOf(key) {
   const { move } = inLivingRoom(key);
   if (move) return move;
   const home = BACK_WALL_PIECES[key].home(optionOf(config.pieces.cornerCupboard.design.option).clearFrom(cupboardSettings()), BACK_WALL_PIECES[key].sizes().w);
-  return benchDrawn() ? { ...home, y: home.y + config.pieces.cornerCupboard.design.R } : home;
+  return benchDrawn() ? { ...home, y: home.y + benchFront() } : home;
 }
 // Draw one, clear of the bench wall from x0. Returns a sentence for the summary.
 function pieceOnBenchWall(key, x0, g) {
@@ -319,7 +411,7 @@ function daybedTv() {
 
 // What the other pieces of the model use
 export {
-  ABOVE_BENCH, BACK_WALL_KEYS, BACK_WALL_PIECES, FACING, SHELF_T, SHELF_TOPS, TOP_T, TV_BOTTOM, TV_GAP, TV_H, 
+  ABOVE_BENCH, BACK_WALL_KEYS, BENCH_KINDS, FOLD_OUT_TABLE_TOP, drawFoldOut, BACK_WALL_PIECES, FACING, SHELF_T, SHELF_TOPS, TOP_T, TV_BOTTOM, TV_GAP, TV_H, 
   TV_MIDDLE_SHELF, TV_SHELF_TOPS, TV_SIZES, TV_W, baseCupboards, benchDrawn, benchHeights, benchStandIns, 
   benchStart, benchWall, onBackWall, pieceOnBenchWall, rightCupboardOn, shelves, spotOf, tvPiece, tvSpot, wallClearFrom, wallEnd
 };

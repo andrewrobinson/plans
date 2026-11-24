@@ -23,6 +23,9 @@ const SLIDER_RANGES = {
   speakerSpacing: [400, 3000, 10],   // between the speakers' middles, chosen: their 170 wide apart, to past the TV's width
   bedroomDoorMustOpenTo: [45, 90, 1],
   rightReach: [300, 724, 1],      // the right-hand cupboard's reach along the right wall: up to 10 short of the first window's recess, at 734 (cupboards.js's RIGHT_REACH_MOST)
+  // The fold-out console's (the user's, 24 Nov 2026): its length, the table's;
+  // its depth, half the table's width (600 to 1200 open); its top's timber
+  foldOutLength: [1000, 2000, 10], foldOutDepth: [300, 600, 5], foldOutTimber: [18, 40, 1],
   diningLength: [1000, 2400, 10], diningWidth: [700, 1100, 10], diningDiameter: [800, 1400, 10],   // the dining table's, chosen: round the sizes such tables are sold in   // swinging left, how far the bedroom door must open: from half open (chosen) to flat along the wall
 };
 

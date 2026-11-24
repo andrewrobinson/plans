@@ -16,7 +16,7 @@ import { KITCHEN, MONITOR_TOP, deskShelfTops } from './kitchen.js';
 import { bedroomDoor, cupboard, cupboardOf } from './cupboards.js';
 import {
   BACK_WALL_PIECES, SHELF_TOPS, TV_BOTTOM, TV_GAP, TV_H, TV_MIDDLE_SHELF, TV_SHELF_TOPS, TV_W, aboveHasShelves, aboveNow, 
-  benchDrawn, benchStart, onBackWall, shelves, wallClearFrom, wallEnd
+  benchDrawn, benchStart, benchTop, onBackWall, shelves, wallClearFrom, wallEnd
 } from './bench_wall.js';
 import { frontSpan } from './front_wall.js';
 
@@ -49,7 +49,7 @@ function aboveHeights(x0) {
 // it, or the bookcase's top in its place (unless it's been moved off the
 // wall), or nothing with neither
 function backWallHeights(option) {
-  if (benchDrawn()) return [config.pieces.bench.design.height, ...aboveHeights(wallClearFrom(option))];
+  if (benchDrawn()) return [benchTop(), ...aboveHeights(wallClearFrom(option))];
   const againstWall = key => { const m = inLivingRoom(key).move; return !m || (m.y === 0 && m.turn === 0); };
   return onBackWall().filter(againstWall).map(key => BACK_WALL_PIECES[key].sizes().h);
 }
@@ -69,7 +69,7 @@ function updateDims(display) {
   if (!flat || !showDims || !flatView) return;
   dims = new THREE.Group();
   world.add(dims);
-  const BENCH = config.pieces.bench.design.height, { shelfDepth } = config.pieces.aboveBench.design, above = aboveNow(), { T, R, F } = config.pieces.cornerCupboard.design;
+  const BENCH = benchTop(), { shelfDepth } = config.pieces.aboveBench.design, above = aboveNow(), { T, R, F } = config.pieces.cornerCupboard.design;
   const option = optionOf(config.pieces.cornerCupboard.design.option), settings = cupboardSettings();
   const alongBack = [0, option.fixedWidth ? 0 : T, ...(option.marks ? option.marks(settings) : []), benchStart(option), wallClearFrom(option), wallEnd(), ROOM_WIDTH];
   const alongLeft = [0, R, ...(option.front ? [option.front(settings)] : T || option.fixedWidth ? [F] : []), DOOR_FRAME_STARTS_AT, DOOR_HINGE_AT, DOOR_HINGE_AT + ROOM_DOOR, FRAME_END];

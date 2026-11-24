@@ -17,7 +17,7 @@ import { DESK_SHELF_COUNTS, ISLAND_AT, ISLAND_CHAIRS, ISLAND_LAYOUTS, ISLAND_TYP
 import {
   BEDROOM_ALONG_BREAST, BEDROOM_PLACE, SHELF_WOODS, bedroomCupboard, cupboardLimits, shelfTopsOf, spotFits
 } from './cupboards.js';
-import { ABOVE_BENCH, TV_SIZES } from './bench_wall.js';
+import { ABOVE_BENCH, BENCH_KINDS, TV_SIZES } from './bench_wall.js';
 import { COLOUR_TARGETS, colourOf } from './colours.js';
 import {
   DRESSER_SLIDERS, FRONT_PIECES, LARDERS, LARDER_SLIDERS, NO_SOFA, SOFAS, SOFA_SLIDERS, pieces
@@ -147,6 +147,15 @@ const LIVING_ROOM_SCHEMA = [
   // The bench along the back wall, and what's above it
   Config.choice('pieces.bench.design.height', [700, 780, 800, 900]),
   Config.onOff('pieces.bench.in.livingRoom.on'),
+  // Its kind, and the fold-out console's sizes, place and whether it's open
+  Config.choice('pieces.bench.design.kind', BENCH_KINDS),
+  fromSlider('pieces.bench.design.foldOut.length', 'foldOutLength'),
+  fromSlider('pieces.bench.design.foldOut.depth', 'foldOutDepth'),
+  fromSlider('pieces.bench.design.foldOut.timber', 'foldOutTimber'),
+  Config.onOff('pieces.bench.design.foldOut.cupboardsLeft'),
+  Config.onOff('pieces.bench.design.foldOut.cupboardsRight'),
+  orItsOwn('pieces.bench.in.livingRoom.foldOutAt', 0, ROOM_WIDTH),
+  Config.onOff('pieces.bench.in.livingRoom.open'),
   Config.choice('pieces.aboveBench.design.what', ABOVE_BENCH),
   fromSlider('pieces.aboveBench.design.shelfDepth', 'shelfDepth'),
   // The TV: its size, on or not, and where on the back wall (null where it goes on its own)

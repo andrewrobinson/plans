@@ -101,6 +101,23 @@ cupboardOnlySwitch.addEventListener('change', () => {
 // The bench: drawn, or not (and nothing above it)
 const benchSwitch = document.getElementById('benchOn');
 benchSwitch.addEventListener('change', () => change([['pieces.bench.in.livingRoom.on', benchSwitch.checked]], { look: true }));
+// Its kind, plain or the fold-out console; the console's sizes, where it's
+// slid to along the wall, and folded or opened out
+for (const radio of document.getElementsByName('benchKind')) {
+  radio.addEventListener('change', () => change([['pieces.bench.design.kind', radio.value]]));
+}
+const FOLD_OUT_SLIDERS = [['length', 'foldOutLength'], ['depth', 'foldOutDepth'], ['timber', 'foldOutTimber']];
+for (const [k, id] of FOLD_OUT_SLIDERS) {
+  document.getElementById(id).addEventListener('input', e => change([[`pieces.bench.design.foldOut.${k}`, Number(e.target.value)]]));
+}
+document.getElementById('foldOutAt').addEventListener('input', e => change([['pieces.bench.in.livingRoom.foldOutAt', Number(e.target.value)]]));
+document.getElementById('foldOutHome').addEventListener('click', () => change([['pieces.bench.in.livingRoom.foldOutAt', null]]));
+for (const side of ['Left', 'Right']) {
+  const box = document.getElementById(`foldOutCupboards${side}`);
+  box.addEventListener('change', () => change([[`pieces.bench.design.foldOut.cupboards${side}`, box.checked]]));
+}
+const foldOutOpen = document.getElementById('foldOutOpen');
+foldOutOpen.addEventListener('change', () => change([['pieces.bench.in.livingRoom.open', foldOutOpen.checked]]));
 // The radiator under the first window: in, or taken out
 // The right-hand cupboard: the corner cupboard mirrored, and its length
 // along the right-hand wall, shown while it's on

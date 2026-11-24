@@ -140,11 +140,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": false
+                "on": false,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -933,11 +943,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -1681,11 +1701,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -2466,11 +2496,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -3253,11 +3293,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -3994,11 +4044,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -4735,11 +4795,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -5477,11 +5547,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": false
+                "on": false,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -6261,11 +6341,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": false
+                "on": false,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -7002,11 +7092,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": false
+                "on": false,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -7786,11 +7886,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": false
+                "on": false,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -8574,11 +8684,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": false
+                "on": false,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -9362,11 +9482,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -10147,11 +10277,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": false
+                "on": false,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -10935,11 +11075,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -11672,11 +11822,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -12411,11 +12571,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },
@@ -13151,11 +13321,21 @@ window.ROOM_CONFIGURATIONS = {
           },
           "bench": {
             "design": {
-              "height": 780
+              "height": 780,
+              "kind": "plain",
+              "foldOut": {
+                "length": 1500,
+                "depth": 375,
+                "timber": 25,
+                "cupboardsLeft": true,
+                "cupboardsRight": true
+              }
             },
             "in": {
               "livingRoom": {
-                "on": true
+                "on": true,
+                "foldOutAt": null,
+                "open": false
               }
             }
           },

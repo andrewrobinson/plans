@@ -73,7 +73,7 @@ import {
   rightCupboard, rightCupboardText, withoutBench
 } from './model/cupboards.js';
 import {
-  BACK_WALL_KEYS, TV_H, TV_SIZES, TV_W, benchDrawn, benchHeights, benchStandIns, benchStart, benchWall, 
+  BACK_WALL_KEYS, TV_H, TV_SIZES, TV_W, benchDrawn, benchHeights, benchTop, benchStandIns, benchStart, benchWall, 
   onBackWall, pieceOnBenchWall, shelves, spotOf, tvPiece, tvSpot, wallClearFrom, wallEnd
 } from './model/bench_wall.js';
 import { COLOUR_TARGETS, FINISHES, applyColour, colourOf, shownCode } from './model/colours.js';
@@ -187,8 +187,8 @@ export function build(onShow = optionsOnShow()) {
   const no = config.pieces.cornerCupboard.design.option, option = optionOf(no);
   const same = no === onShow.cornerCupboard && Boolean(cupboard);
   const group = buildOption();
-  if (benchDrawn()) drawBench(option, group);
-  else keepTvPlace(option);
+  const foldOutText = benchDrawn() ? drawBench(option, group) : '';
+  if (!benchDrawn()) keepTvPlace(option);
   const clearFrom = wallClearFrom(option);
   // The back wall's pieces, in front of the bench if it's there; the
   // bench's shelves; and the TV, a piece of its own (its place kept, for
@@ -197,7 +197,7 @@ export function build(onShow = optionsOnShow()) {
   const tv = tvSpot(clearFrom);
   drawn.tv = null;
   drawn.tvAt = [tv.middle, 0, tv.bottom + TV_H / 2];
-  const backWall = standing + (benchDrawn() ? benchWall(clearFrom, group, tv) : '') + tvPiece(tv, clearFrom, group);
+  const backWall = foldOutText + standing + (benchDrawn() ? benchWall(clearFrom, group, tv) : '') + tvPiece(tv, clearFrom, group);
   const aboveText = backWall + frontWall(group) + sofa(group) + ivarInLivingRoom(group) + tablesInLivingRoom(group) + castorDeskInLivingRoom(group) + diningTableInLivingRoom(group) + speakersInLivingRoom(group) + deskShelves(group) + firstRadiator() + chairAtDaybedDesk();
   if (!same) doors.second = 0;
   drawOtherRoom(config);                                         // the bedroom's furniture
@@ -300,7 +300,7 @@ function turnBedroomDoor() {
 export function describe(option, aboveText) {
   const summary = config.pieces.cornerCupboard.design.T === 0 && option.summaryNoLeft ? option.summaryNoLeft : option.summary;
   // (the bench's length in it, from the room's width: to the right-hand cupboard while it's there)
-  return `${withoutBench(summary(cupboardSettings(), { ...LIVING_ROOM_PLACE, width: wallEnd() }, { BENCH: config.pieces.bench.design.height, benchFrom: benchDrawn() ? benchStart(option) : 0 }))}${rightCupboardText()}${insideText()}${aboveText}<div class="src">From ${option.source}</div>`;
+  return `${withoutBench(summary(cupboardSettings(), { ...LIVING_ROOM_PLACE, width: wallEnd() }, { BENCH: benchTop(), benchFrom: benchDrawn() ? benchStart(option) : 0 }))}${rightCupboardText()}${insideText()}${aboveText}<div class="src">From ${option.source}</div>`;
 }
 
 // The flat built from a configuration, with no page, seen as `view` shows it
@@ -372,7 +372,7 @@ export {
   bedroomDoorOpensTo, bedroomDoorText, cupboardLimits, cupboardOf, optionsOnShow, rightCupboard
 } from './model/cupboards.js';
 export {
-  aboveHasShelves, aboveHasTv, aboveNow, daybedTvShown, tvOn, tvSpotNow
+  aboveHasShelves, aboveHasTv, aboveNow, daybedTvShown, foldOutMiddleNow, foldOutOn, foldOutSlideRange, tvOn, tvSpotNow
 } from './model/bench_wall.js';
 export {
   NO_SOFA, dresserSpan

@@ -23,7 +23,7 @@ import { LOUNGE_NOW, config, cupboardSettings, drawn, inLivingRoom } from './sta
 import { islandGroup } from './kitchen.js';
 import { LIVING_ROOM_PLACE, cupboard, rightCupboard } from './cupboards.js';
 import {
-  BACK_WALL_PIECES, FACING, SHELF_T, TV_SHELF_TOPS, TV_W, aboveHasTv, aboveNow, benchDrawn, benchStart, daybedTvShown, 
+  BACK_WALL_PIECES, FACING, SHELF_T, TV_SHELF_TOPS, TV_W, aboveHasTv, aboveNow, benchDrawn, benchFront, benchStart, benchTop, daybedTvShown, 
   spotOf, wallEnd
 } from './bench_wall.js';
 import { pieces, sofa } from './front_wall.js';
@@ -209,7 +209,7 @@ function diningTableInLivingRoom(g) {
 const CASTOR_DESK_CLEAR = { byTheDoor: 20, atTheTv: 100 };   // chosen
 const CASTOR_DESK_HOMES = {
   byTheDoor: () => ({ x: 0, y: DOOR_FRAME_STARTS_AT - CASTOR_DESK_CLEAR.byTheDoor - castorDeskSizes().w / 2, turn: 270 }),   // its back to the left wall
-  atTheTv: () => ({ x: drawn.tvAt[0], y: (benchDrawn() ? config.pieces.cornerCupboard.design.R : 0) + CASTOR_DESK_CLEAR.atTheTv, turn: 0 }),     // its back to the TV
+  atTheTv: () => ({ x: drawn.tvAt[0], y: (benchDrawn() ? benchFront() : 0) + CASTOR_DESK_CLEAR.atTheTv, turn: 0 }),     // its back to the TV
 };
 const castorDeskSpot = () => config.pieces.castorDesk.in.livingRoom.move ?? CASTOR_DESK_HOMES[config.pieces.castorDesk.in.livingRoom.at]();
 const CASTOR_DESK_WHERE = {
@@ -279,7 +279,7 @@ const SPEAKER_SURFACES = {
     if (!benchDrawn()) return { missing: 'the bench, which isn\'t there' };
     const option = optionOf(config.pieces.cornerCupboard.design.option);
     const x0 = benchStart(option), tvShown = aboveHasTv(aboveNow()) && wallEnd() - x0 >= TV_W + 20;   // as benchWallItems() draws it
-    return { spot: { x: 0, y: 0, turn: 0 }, x0, x1: wallEnd(), front: config.pieces.cornerCupboard.design.R, top: config.pieces.bench.design.height,
+    return { spot: { x: 0, y: 0, turn: 0 }, x0, x1: wallEnd(), front: benchFront(), top: benchTop(),
       middle: drawn.tvAt[0], start: tvShown ? TV_W + 2 * SPEAKER_TV_CLEAR + FENRIS_A5.w : SPEAKER_SPACING_NO_TV,
       on: tvShown ? 'on the bench, either side of the TV' : 'on the bench, centred on it' };
   },
@@ -343,7 +343,7 @@ export const cupboardTopForSpeakers = () => {
 // On the bench, the shelf right across under the TV (TV and shelves) may
 // come down lower than the speakers' tops, over them: a sentence saying so
 function speakersUnderShelf(surface) {
-  const { shelfDepth } = config.pieces.aboveBench.design, what = aboveNow(), [below] = TV_SHELF_TOPS, bench = config.pieces.bench.design.height;
+  const { shelfDepth } = config.pieces.aboveBench.design, what = aboveNow(), [below] = TV_SHELF_TOPS, bench = benchTop();
   const speakersBack = surface.front - SPEAKER_SET_BACK - FENRIS_A5.d, clear = below - SHELF_T - bench;
   if (what !== 'tvAndShelves' || clear >= FENRIS_A5.h || shelfDepth <= speakersBack) return '';
   return ` They clash with the shelf at ${below}: it's only ${clear} clear of the bench.`;

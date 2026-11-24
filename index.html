@@ -421,6 +421,26 @@
           <div class="row"><button id="deskDaybedHome">Reset location</button></div>
         </div>
         <div id="benchDetails">
+        <div id="benchKind" class="depth">Bench:
+          <span class="seg" role="radiogroup" aria-label="Bench kind">
+          <label><input type="radio" name="benchKind" value="plain" checked> Plain</label>
+          <label title="A console whose top folds open into a dining table or desk"><input type="radio" name="benchKind" value="foldOut"> Fold-out table</label></span>
+        </div>
+        <!-- The fold-out console (24 Nov 2026): its top swings out into a table -->
+        <div id="foldOutBlock" class="depth">
+          <label class="switch"><input type="checkbox" id="foldOutOpen"> Opened out into a table</label>
+          <label for="foldOutLength">Length (the table's): <span id="foldOutLengthValue"></span></label>
+          <input id="foldOutLength" type="range" min="1000" max="2000" step="10">
+          <label for="foldOutDepth">Depth (half the table's width): <span id="foldOutDepthValue"></span></label>
+          <input id="foldOutDepth" type="range" min="300" max="600" step="5">
+          <label for="foldOutTimber">Top's timber: <span id="foldOutTimberValue"></span></label>
+          <input id="foldOutTimber" type="range" min="18" max="40" step="1">
+          <label class="switch" title="Base cupboards, level with its folded top, from it to the end of the bench's run"><input type="checkbox" id="foldOutCupboardsLeft"> Cupboards on its left</label>
+          <label class="switch" title="Base cupboards, level with its folded top, from it to the end of the bench's run"><input type="checkbox" id="foldOutCupboardsRight"> Cupboards on its right</label>
+          <label for="foldOutAt">Its middle from the left wall: <span id="foldOutAtValue"></span></label>
+          <input id="foldOutAt" type="range" step="5">
+          <div class="row"><button id="foldOutHome" title="Back to the middle of the bench's run">Centre it</button></div>
+        </div>
         <div id="bench" class="depth">Bench height:
           <span class="seg" role="radiogroup" aria-label="Bench height">
           <label><input type="radio" name="bench" value="700"> 700</label>

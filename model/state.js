@@ -184,7 +184,18 @@ const config = {
     // The bench along the back wall: its height (700, 780, 800 or 900), and
     // drawn, with what's above it; off, the back wall's bare (there's none
     // yet: LOUNGE_NOW)
-    bench: { design: { height: 780 }, in: { livingRoom: { on: false } } },
+    // Its kind: 'plain', or 'foldOut', a console whose top folds open into
+    // a dining table or desk (the user's, 24 Nov 2026; bench_wall.js's
+    // drawFoldOut()). The fold-out's own sizes: its length along the wall,
+    // which is the table's length (1000 to 2000), its depth, half the
+    // table's width (300 to 600), and the top's timber thickness (18 to
+    // 40), and whether base cupboards fill the run on its left and on its
+    // right (the user's, 24 Nov 2026). Where it stands: its middle from the left wall, or null for
+    // centred on the clear wall; and folded on the bench or opened out
+    bench: {
+      design: { height: 780, kind: 'plain', foldOut: { length: 1500, depth: 375, timber: 25, cupboardsLeft: true, cupboardsRight: true } },
+      in: { livingRoom: { on: false, foldOutAt: null, open: false } },
+    },
     // Above the bench: its shelves, one of ABOVE_BENCH (laid out round the
     // TV while that's on), and their depth (150 to 400)
     aboveBench: { design: { what: 'shelves', shelfDepth: 250 } },

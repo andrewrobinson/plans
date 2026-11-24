@@ -16,7 +16,7 @@ import {
 } from '../floor.js';
 import { config, cupboardSettings, doors, drawn, world } from './state.js';
 import {
-  BACK_WALL_PIECES, TV_BOTTOM, TV_H, baseCupboards, benchDrawn, benchStandIns, benchStart, rightCupboardOn, wallClearFrom, wallEnd
+  BACK_WALL_PIECES, TV_BOTTOM, TV_H, baseCupboards, drawFoldOut, foldOutOn, benchDrawn, benchStandIns, benchStart, rightCupboardOn, wallClearFrom, wallEnd
 } from './bench_wall.js';
 import { pieces } from './front_wall.js';
 import { BEDROOM_MATERIALS, benchMat } from './materials.js';
@@ -186,7 +186,7 @@ export const optionsOnShow = () => ({ cornerCupboard: config.pieces.cornerCupboa
 // length) and nothing on the back wall (or the bookcase there), and what
 // stood on the bench at bench height
 function withoutBench(text) {
-  if (benchDrawn()) return text;
+  if (benchDrawn()) return foldOutOn() ? asFoldOut(text) : text;
   const instead = benchStandIns().map(key => BACK_WALL_PIECES[key].short).join(' and ');
   const backWall = instead ? ` No bench: ${instead} ${benchStandIns().length > 1 ? 'stand' : 'stands'} there instead.` : ' No bench, so nothing on the back wall.';
   return text
@@ -197,6 +197,15 @@ function withoutBench(text) {
     .replace(/Above the bench, /g, 'Above bench height, ');
 }
 
+// With the fold-out console as the bench: the bench's run its depth deep,
+// and option 9's base cupboards left out (the console's own say where
+// they are)
+function asFoldOut(text) {
+  const { depth } = config.pieces.bench.design.foldOut;
+  return text
+    .replace(/( ?Bench (shortened to )?\d+[^.;]*?)\d+ deep/g, `$1${depth} deep`)
+    .replace(/ Base cupboards with \d+ doors under an oak top run on to the right-hand wall: [^.]*? deep\./, '');
+}
 
 // The option's cupboard (corner_cupboard.js), in a new group in place of
 // the last, which everything round it is then drawn into
@@ -243,13 +252,16 @@ export function rightCupboardText() {
 
 // The bench beside the option's cupboard, from where the option says it
 // starts to the right-hand wall (or the right-hand cupboard), R deep and BENCH high: base cupboards for
-// option 9, a bench top for the rest
+// option 9, a bench top for the rest; or the fold-out console, with base
+// cupboards either side. Returns the fold-out's sentence for the summary
 function drawBench(option, group) {
   const BENCH = config.pieces.bench.design.height, { R } = config.pieces.cornerCupboard.design, from = benchStart(option);
   const bench = new THREE.Group();
   group.add(bench);
-  if (option.no === 9) baseCupboards(from, bench);
+  if (foldOutOn()) return drawFoldOut(from, bench);
+  if (option.no === 9) baseCupboards(from, wallEnd(), R, BENCH, bench);
   else box({ from: [from, 0, 0], to: [wallEnd(), R, BENCH] }, benchMat, bench);
+  return '';
 }
 
 // The bench off: nothing above it either, but the TV's place is kept for
