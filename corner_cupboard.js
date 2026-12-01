@@ -1202,7 +1202,7 @@ function partOfCupboard(o, cupboard, withDoors = true) {
 // open): along the back wall and out from it, the edges of its outline in
 // plan, and up, its height and its shelves'. view: { flat, flatView }, as
 // the page shows it.
-function cupboardDims(cupboard, materials, { flat, flatView }, g) {
+function cupboardDims(cupboard, materials, { flat, flatView, totalsOnly = false }, g) {
   cupboard.updateWorldMatrix(true, true);
   const boxes = [], shelfTops = [];
   cupboard.traverse(o => {
@@ -1239,8 +1239,16 @@ function cupboardDims(cupboard, materials, { flat, flatView }, g) {
     withTotal(out, (v, off) => P(x1, v, -200 - off), g);
     withTotal(heights, (v, off) => P(x1, y1 + 250 + off, v), g);
   } else {                                                      // the plan, and the 3D views
-    withTotal(along, (v, off) => P(v, y0 - 250 - off, z1), g);
-    withTotal(out, (v, off) => P(x0 - 250 - off, v, z1), g);
+    // Behind the walls it stands on, out of the room: on the side of its
+    // corner, wherever the cupboard is turned (the bedroom's is turned half round)
+    const corner = cupboard.localToWorld(new THREE.Vector3());
+    const [cx, cy] = [corner.x / MM, corner.z / MM];
+    const behindX = Math.abs(cx - x1) < Math.abs(cx - x0) ? off => x1 + 250 + off : off => x0 - 250 - off;
+    const behindY = Math.abs(cy - y1) < Math.abs(cy - y0) ? off => y1 + 250 + off : off => y0 - 250 - off;
+    // Or only its overall sizes, as the bedroom's plan has (the user, 1 Dec 2026)
+    const draw = totalsOnly ? (at, place, g) => chain([Math.min(...at), Math.max(...at)], place, g) : withTotal;
+    draw(along, (v, off) => P(v, behindY(off), z1), g);
+    draw(out, (v, off) => P(behindX(off), v, z1), g);
     if (!flat) withTotal(heights, (v, off) => P(x1 + 250 + off, y0, v), g);
   }
 }

@@ -1,7 +1,7 @@
 // The 2D views' dimensions (a piece of flat_model.js): each wall's and
 // each room's plan's, the doors' sizes and the cutting list.
 import * as THREE from 'three';
-import { MM, box, chain } from '../kit/floor_kit.js';
+import { MM, box, chain, dimLabel } from '../kit/floor_kit.js';
 import { optionOf } from '../corner_cupboard.js';
 import { GARAGE, GARAGE_CORNER } from '../garage.js';
 import {
@@ -133,8 +133,31 @@ function bedroomPlanDims(g) {
   const { length, breastFace, recessBack, recessWidth, ceiling, doorFrom, doorTo, window: win } = OTHER_ROOM, { x, y } = OTHER_ROOM_CORNER;
   chain([0, doorFrom, doorTo, length], (v, off) => P(x + v, y - 250 - off, ceiling), g);
   chain([0, win.from, win.from + win.width, breastFace, recessBack], (v, off) => P(x - win.reveal - 250 - off, y + v, ceiling), g);
-  chain([0, recessWidth, length], (v, off) => P(x + v, y + recessBack + 250 + off, ceiling), g);
+  // The New cupboard's own sizes behind its walls, and the room's beyond them
+  const newCupboard = cupboardOf('bedroomCupboard');
+  newCupboard?.dims({ flat: true, flatView: 'plan', totalsOnly: true }, g);
+  if (newCupboard) newCupboardDepthsAndHeight(newCupboard, g);
+  const pastCupboard = newCupboard ? CUPBOARD_DIMS_REACH : 250;
+  chain([0, recessWidth, length], (v, off) => P(x + v, y + Math.max(recessBack + 250, breastFace + pastCupboard) + off, ceiling), g);
+  // The kitchen-side wall, hallway wall to the chimney breast's face
+  chain([0, breastFace], (v, off) => P(x + length + pastCupboard + off, y + v, ceiling), g);
 }
+// The New cupboard's legs' depths, across each leg's end, and its height,
+// over its corner, so one plan shows all its sizes (asked for, 1 Dec 2026).
+// It stands in the corner of the chimney breast and the kitchen-side wall:
+// its back-wall leg (T + LEG long, LEG_D deep) along the breast, its
+// left-wall leg (F long, T deep) along the kitchen-side wall
+function newCupboardDepthsAndHeight(newCupboard, g) {
+  const { length, breastFace, ceiling } = OTHER_ROOM, { x, y } = OTHER_ROOM_CORNER;
+  const { T, LEG, LEG_D, F } = config.pieces.bedroomCupboard.design;
+  const height = Math.round(new THREE.Box3().setFromObject(newCupboard.group).max.y / MM);
+  chain([breastFace - LEG_D, breastFace], (v, off) => P(x + length - T - LEG - 250 - off, y + v, ceiling), g);
+  chain([length - T, length], (u, off) => P(x + u, y + breastFace - F - 250 - off, ceiling), g);
+  dimLabel(`Height ${height}`, P(x + length - (T + LEG) / 2, y + breastFace - LEG_D / 2, ceiling), g);
+}
+// How far out from its walls a corner cupboard's plan dimensions reach (its
+// chain at 250, its total 330 beyond, and a gap; chosen), for the room's to go past
+const CUPBOARD_DIMS_REACH = 250 + 330 + 250;
 // The hallway's plan, in the living room's mm: along its stairs side (the
 // winders' square, to the newel), along its bedroom side (the step back and
 // the doorway), and across at its far end (the right sill board, the well,
